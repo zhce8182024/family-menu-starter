@@ -1,0 +1,13 @@
+{
+  "name": "family-menu-starter",
+  "version": "0.1.0",
+  "private": true,
+  "description": "餐谋家开放骨架：复现游客模式核心体验的最小可运行示例（零第三方依赖）",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
