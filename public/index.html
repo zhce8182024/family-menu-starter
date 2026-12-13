@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>餐谋家 · 游客体验演示（开放骨架）</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">🍚 餐谋家 <span class="tag">游客体验演示</span></div>
+    <div class="sub">这是一个开放骨架示例：无需登录、无需数据库，本地即可复现小程序游客模式的核心体验。</div>
+  </header>
+
+  <main>
+    <section class="card" id="season-card">
+      <h2>今日节气</h2>
+      <div id="season">加载中…</div>
+    </section>
+
+    <section class="card">
+      <h2>菜品库 <small>（点「生成配菜」体验智能排菜）</small></h2>
+      <div class="toolbar">
+        <select id="role-filter">
+          <option value="">全部</option>
+          <option value="meat">荤</option>
+          <option value="half">半荤</option>
+          <option value="veggie">素</option>
+          <option value="soup">汤</option>
+          <option value="staple">主食</option>
+          <option value="dessert">甜品</option>
+        </select>
+        <button id="gen-btn">生成 7 天配菜预览</button>
+      </div>
+      <div id="dishes" class="grid"></div>
+    </section>
+
+    <section class="card" id="preview-card" hidden>
+      <h2>7 天配菜预览 <small>（游客口径：不登录、不保存、全国当季）</small></h2>
+      <div id="preview"></div>
+      <div class="toolbar">
+        <button id="copy-btn" class="primary">复制采购清单</button>
+        <button id="show-text-btn">查看清单文本</button>
+      </div>
+      <pre id="shopping-text" hidden></pre>
+    </section>
+  </main>
+
+  <footer>本页仅用于教学演示。真实小程序功能请以「餐谋家」微信小程序为准。</footer>
+  <script src="/app.js"></script>
+</body>
+</html>
