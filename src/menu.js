@@ -1,15 +1,14 @@
-// src/menu.js —— 智能配菜预览（教学版）
-// 对应知识库 algorithms/智能排菜.md：候选池 → 打分排序 → 荤素槽位 → 去重。
-// 游客模式口径：personalized=false、不落库、按「全国 + 当季 + 荤素搭配」出菜。
-// 这里用最简单可懂的规则实现，生产系统的权重/频次降噪/多人画像都不在公开范围。
+// src/menu.js —— 智能配菜（教学版）
+// 对应知识库 algorithms/智能排菜.md：候选池 → 荤素槽位 → 去重。
+// 候选池 = 内置示例菜 + 用户自己的菜（从 store 读）。这是「工具级」与「游客演示」的唯一差别。
+// 生产系统的权重排序 / 近 N 天频次降噪 / 多人画像不在公开范围。
 
 'use strict';
 
-const { DISHES } = require('./data');
+const { DISHES, splitMaterials } = require('./data');
 const { dishRoleOf, isMainMealRole } = require('./roles');
 const { SEASON_LABEL } = require('./solar-terms');
 
-// 默认搭配槽位：午餐/晚餐 = 1荤 + 1素；早餐 = 2 道（主食/半荤/甜品优先）
 const LUNCH_SLOTS = ['meat', 'veggie'];
 const DINNER_SLOTS = ['meat', 'veggie'];
 const BREAKFAST_PREFER = ['staple', 'half', 'dessert', 'veggie'];
@@ -19,24 +18,46 @@ function toOut(dish) {
     id: dish.id,
     dish_id: dish.dish_id,
     name: dish.name,
-    cuisine: dish.cuisine,
+    cuisine: dish.cuisine || '家常',
     method: dish.method,
     category: dish.category,
-    cook_minutes: 20,
-    difficulty: dish.difficulty,
+    cook_minutes: dish.cook_minutes || 20,
+    difficulty: dish.difficulty || 2,
     dish_role: dish.dish_role,
     fresh_items: dish.fresh_items,
     pantry_items: dish.pantry_items,
     ingredients: dish.ingredients,
+    mine: !!dish.mine,
   };
 }
 
-function mealTimeMatch(dish, meal) {
-  const m = String(dish.meal_time || 'lunch,dinner');
-  return m.split(',').includes(meal);
+// 把用户自定义菜（materials 字符串数组）转成与示例菜同构的对象
+function customToDish(rec) {
+  const mats = splitMaterials((rec.materials || []).join(','));
+  const dish = {
+    id: rec.id,
+    dish_id: rec.id,
+    name: rec.name,
+    category: rec.category,
+    method: rec.method,
+    meal_time: rec.meal_time,
+    cuisine: '我家',
+    difficulty: 2,
+    cook_time: '20分钟',
+    ingredients: mats.ingredients,
+    fresh_items: mats.fresh_items,
+    pantry_items: mats.pantry_items,
+    mine: true,
+  };
+  dish.dish_role = dishRoleOf(dish);
+  return dish;
 }
 
-// 确定性伪随机：同一 (seed, 候选) 顺序稳定，便于复现与测试
+function mealTimeMatch(dish, meal) {
+  return String(dish.meal_time || 'lunch,dinner').split(',').includes(meal);
+}
+
+// 确定性伪随机：同一 (seed, 候选顺序) 结果稳定，便于复现与测试
 function seededPick(pool, seed, used) {
   const avail = pool.filter(d => !used.has(d.id));
   if (!avail.length) return pool[Math.floor(Math.abs(seed) % pool.length)] || null;
@@ -44,8 +65,8 @@ function seededPick(pool, seed, used) {
   return avail[idx];
 }
 
-function poolFor(meal, season) {
-  let pool = DISHES.filter(d => mealTimeMatch(d, meal));
+function makePool(all, meal) {
+  let pool = all.filter(d => mealTimeMatch(d, meal));
   if (meal === 'breakfast') {
     const pref = pool.filter(d => BREAKFAST_PREFER.includes(d.dish_role));
     if (pref.length >= 2) pool = pref;
@@ -53,9 +74,7 @@ function poolFor(meal, season) {
   return pool;
 }
 
-// 为一顿饭按槽位选菜（荤/素各一），避免同一天重复
-function pickMeal(meal, dayIndex, season, used) {
-  const pool = poolFor(meal, season);
+function pickMeal(pool, meal, dayIndex, used) {
   const slots = meal === 'breakfast' ? ['staple', 'half'] : (meal === 'lunch' ? LUNCH_SLOTS : DINNER_SLOTS);
   const picked = [];
   let seed = dayIndex * 13 + (meal === 'breakfast' ? 1 : meal === 'lunch' ? 2 : 3);
@@ -78,18 +97,24 @@ function addDays(dateStr, n) {
 
 const DAY_NAMES = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
 
-// 生成 N 天预览菜单
-function generatePreview({ days, season, startDate, mealTypes }) {
+// 生成 N 天菜单。customDishes 为可选的用户自定义菜记录数组。
+function generatePreview({ days, season, startDate, mealTypes, customDishes }) {
   const n = Math.max(1, Math.min(7, Number(days) || 7));
   const meals = Array.isArray(mealTypes) && mealTypes.length ? mealTypes : ['breakfast', 'lunch', 'dinner'];
+  const all = DISHES.concat((customDishes || []).map(customToDish));
+  const pools = {
+    breakfast: makePool(all, 'breakfast'),
+    lunch: makePool(all, 'lunch'),
+    dinner: makePool(all, 'dinner'),
+  };
   const menu = [];
   const used = new Set();
   for (let i = 0; i < n; i++) {
     const date = addDays(startDate, i);
     const day = { date, dayOfWeek: DAY_NAMES[new Date(date + 'T00:00:00Z').getUTCDay()] };
-    if (meals.includes('breakfast')) day.breakfast = pickMeal('breakfast', i, season, used);
-    if (meals.includes('lunch')) day.lunch = pickMeal('lunch', i, season, used);
-    if (meals.includes('dinner')) day.dinner = pickMeal('dinner', i, season, used);
+    if (meals.includes('breakfast')) day.breakfast = pickMeal(pools.breakfast, 'breakfast', i, used);
+    if (meals.includes('lunch')) day.lunch = pickMeal(pools.lunch, 'lunch', i, used);
+    if (meals.includes('dinner')) day.dinner = pickMeal(pools.dinner, 'dinner', i, used);
     menu.push(day);
   }
   return {
@@ -103,4 +128,4 @@ function generatePreview({ days, season, startDate, mealTypes }) {
   };
 }
 
-module.exports = { generatePreview, toOut };
+module.exports = { generatePreview, toOut, customToDish };
