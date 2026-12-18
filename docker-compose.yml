@@ -1,0 +1,17 @@
+# 餐谋家 · 私人菜单工具
+# 用法：docker compose up -d  → 浏览器打开 http://localhost:3000
+# ⚠️ 无账号/鉴权，仅供本机或家庭内网使用，不要把 3000 端口直接暴露公网。
+services:
+  app:
+    build: .
+    image: family-menu-starter:local
+    container_name: family-menu-starter
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      - DATA_DIR=/app/data
+    volumes:
+      # 持久化：自定义菜谱、家庭设置、保存的菜单都写在这里
+      - ./data:/app/data
+    restart: unless-stopped
