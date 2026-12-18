@@ -3,50 +3,101 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>餐谋家 · 游客体验演示（开放骨架）</title>
+  <title>餐谋家 · 私人菜单工具（开放初始版本）</title>
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">🍚 餐谋家 <span class="tag">游客体验演示</span></div>
-    <div class="sub">这是一个开放骨架示例：无需登录、无需数据库，本地即可复现小程序游客模式的核心体验。</div>
+    <div class="brand">🍚 餐谋家 <span class="tag">私人菜单工具 · 开放初始版本</span></div>
+    <div class="sub">零依赖、可自托管。管理自己的菜谱，一键排一周菜单与买菜清单。数据保存在本地文件。</div>
   </header>
 
   <main>
-    <section class="card" id="season-card">
-      <h2>今日节气</h2>
-      <div id="season">加载中…</div>
+    <nav class="tabs">
+      <button class="tab active" data-tab="today">今日</button>
+      <button class="tab" data-tab="my-dishes">我的菜谱</button>
+      <button class="tab" data-tab="plan">排菜与清单</button>
+      <button class="tab" data-tab="saved">已存菜单</button>
+    </nav>
+
+    <section class="tabpane active" id="pane-today">
+      <div class="card">
+        <h2>今日节气</h2>
+        <div id="season">加载中…</div>
+      </div>
+      <div class="card">
+        <h2>家庭设置</h2>
+        <div class="toolbar">
+          <label>家庭成员数：<input id="members" type="number" min="1" max="20" value="2" style="width:64px"></label>
+          <button id="save-family">保存</button>
+          <span id="family-msg" class="hint"></span>
+        </div>
+      </div>
     </section>
 
-    <section class="card">
-      <h2>菜品库 <small>（点「生成配菜」体验智能排菜）</small></h2>
-      <div class="toolbar">
-        <select id="role-filter">
-          <option value="">全部</option>
-          <option value="meat">荤</option>
-          <option value="half">半荤</option>
-          <option value="veggie">素</option>
-          <option value="soup">汤</option>
-          <option value="staple">主食</option>
-          <option value="dessert">甜品</option>
-        </select>
-        <button id="gen-btn">生成 7 天配菜预览</button>
+    <section class="tabpane" id="pane-my-dishes" hidden>
+      <div class="card">
+        <h2>添加我自己的菜</h2>
+        <div class="form-grid">
+          <label>菜名 <input id="d-name" placeholder="如：妈妈红烧鱼"></label>
+          <label>分类 <select id="d-category">
+            <option>家常</option><option>畜肉</option><option>禽肉</option><option>水产</option>
+            <option>海鲜</option><option>蔬菜</option><option>凉菜</option><option>汤品</option>
+            <option>豆制品</option><option>主食</option><option>面食</option><option>甜品</option>
+          </select></label>
+          <label>做法 <input id="d-method" placeholder="炒 / 蒸 / 炖…" value="炒"></label>
+          <label>适合餐次 <select id="d-meals">
+            <option value="lunch,dinner">午餐/晚餐</option>
+            <option value="breakfast">早餐</option>
+            <option value="breakfast,lunch,dinner">三餐</option>
+          </select></label>
+          <label class="full">材料（逗号分隔）<input id="d-materials" placeholder="如：鸡蛋,西红柿,盐,葱花"></label>
+        </div>
+        <div class="toolbar"><button id="add-dish-btn" class="primary">添加菜品</button><span id="add-msg" class="hint"></span></div>
       </div>
-      <div id="dishes" class="grid"></div>
+      <div class="card">
+        <h2>我的菜谱 <small>（自定义菜会参与配菜）</small></h2>
+        <div id="my-dishes" class="grid"></div>
+      </div>
     </section>
 
-    <section class="card" id="preview-card" hidden>
-      <h2>7 天配菜预览 <small>（游客口径：不登录、不保存、全国当季）</small></h2>
-      <div id="preview"></div>
-      <div class="toolbar">
-        <button id="copy-btn" class="primary">复制采购清单</button>
-        <button id="show-text-btn">查看清单文本</button>
+    <section class="tabpane" id="pane-plan" hidden>
+      <div class="card">
+        <h2>菜品库 <small>（示例 + 我的菜）</small></h2>
+        <div class="toolbar">
+          <select id="role-filter">
+            <option value="">全部</option>
+            <option value="meat">荤</option><option value="half">半荤</option>
+            <option value="veggie">素</option><option value="soup">汤</option>
+            <option value="staple">主食</option><option value="dessert">甜品</option>
+          </select>
+          <button id="gen-btn" class="primary">生成 7 天菜单</button>
+        </div>
+        <div id="dishes" class="grid"></div>
       </div>
-      <pre id="shopping-text" hidden></pre>
+
+      <section class="card" id="preview-card" hidden>
+        <h2>7 天菜单</h2>
+        <div id="preview"></div>
+        <div class="toolbar">
+          <input id="menu-name" placeholder="菜单名称" value="我的菜单">
+          <button id="save-menu-btn">保存菜单</button>
+          <button id="copy-btn" class="primary">复制采购清单</button>
+          <button id="show-text-btn">查看清单文本</button>
+        </div>
+        <pre id="shopping-text" hidden></pre>
+      </section>
+    </section>
+
+    <section class="tabpane" id="pane-saved" hidden>
+      <div class="card">
+        <h2>已保存的菜单 <small>（数据存在本地文件）</small></h2>
+        <div id="saved-menus"></div>
+      </div>
     </section>
   </main>
 
-  <footer>本页仅用于教学演示。真实小程序功能请以「餐谋家」微信小程序为准。</footer>
+  <footer>私人自托管工具 · 数据存于 data/user-store.json · 禁止商用（CC BY-NC-SA 4.0）</footer>
   <script src="/app.js"></script>
 </body>
 </html>
