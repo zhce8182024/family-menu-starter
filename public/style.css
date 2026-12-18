@@ -55,3 +55,37 @@ select { padding: 8px 12px; border: 1px solid #ccc; border-radius: 8px; font-siz
 .chip { display: inline-block; background: #f0f5f1; border-radius: 6px; padding: 2px 8px; margin: 0 4px 4px 0; font-size: 13px; }
 pre { background: #f4f4f4; padding: 14px; border-radius: 8px; white-space: pre-wrap; font-size: 13px; }
 footer { text-align: center; color: #aaa; font-size: 12px; padding: 20px; }
+
+/* —— 标签页 —— */
+.tabs { display: flex; gap: 6px; margin-bottom: 16px; flex-wrap: wrap; }
+.tab { background: #e8f3ec; color: #2f7d4f; padding: 8px 18px; }
+.tab:hover { background: #d8ebdf; }
+.tab.active { background: #2f7d4f; color: #fff; }
+.tabpane.active { display: block; }
+
+/* —— 表单 —— */
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form-grid label { font-size: 13px; color: #555; display: flex; flex-direction: column; gap: 4px; }
+.form-grid label.full { grid-column: 1 / -1; }
+.form-grid input, .form-grid select, .toolbar input {
+  padding: 8px 10px; border: 1px solid #ccc; border-radius: 8px; font-size: 14px;
+}
+.hint { font-size: 13px; color: #888; }
+.msg { margin-top: 8px; font-size: 13px; }
+
+/* —— 我的菜 —— */
+.dish.mine { border-color: #2f7d4f; background: #f6fbf7; }
+.mine-tag { font-size: 11px; background: #2f7d4f; color: #fff; padding: 1px 6px; border-radius: 6px; }
+.del-dish { margin-top: 8px; padding: 4px 10px; font-size: 12px; background: #c0392b; }
+.del-dish:hover { background: #a93226; }
+.chip-mine { background: #d8ebdf; color: #2f7d4f; font-weight: 600; }
+
+/* —— 已保存菜单 —— */
+.saved-item {
+  display: flex; justify-content: space-between; align-items: center;
+  border-bottom: 1px solid #eee; padding: 8px 0; font-size: 14px;
+}
+.saved-item:last-child { border-bottom: none; }
+.del-menu { padding: 4px 10px; font-size: 12px; background: #c0392b; }
+
+@media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
